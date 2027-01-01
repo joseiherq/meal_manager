@@ -1,3 +1,3 @@
 # Meal Manager
 
-Proyecto para planificar comidas.
+A project for planning meals.
