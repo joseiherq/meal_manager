@@ -5,10 +5,11 @@
     "rootDir": ".",
     "outDir": ".test-dist",
     "strict": true,
+    "skipLibCheck": true,
     "noEmitOnError": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "types": ["node", "jest"]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "drizzle.config.ts"]
 }

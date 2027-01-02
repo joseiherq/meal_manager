@@ -1,0 +1,153 @@
+{
+  "id": "23261d6a-9956-4c82-ab14-1a34d11ff80c",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "pantry.households": {
+      "name": "households",
+      "schema": "pantry",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "pantry.ingredients": {
+      "name": "ingredients",
+      "schema": "pantry",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "unit": {
+          "name": "unit",
+          "type": "stock_unit",
+          "typeSchema": "pantry",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ingredients_id_unit_unique": {
+          "name": "ingredients_id_unit_unique",
+          "nullsNotDistinct": false,
+          "columns": ["id", "unit"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "pantry.stock": {
+      "name": "stock",
+      "schema": "pantry",
+      "columns": {
+        "household_id": {
+          "name": "household_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ingredient_id": {
+          "name": "ingredient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unit": {
+          "name": "unit",
+          "type": "stock_unit",
+          "typeSchema": "pantry",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "stock_household_id_households_id_fk": {
+          "name": "stock_household_id_households_id_fk",
+          "tableFrom": "stock",
+          "tableTo": "households",
+          "schemaTo": "pantry",
+          "columnsFrom": ["household_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "stock_ingredient_unit_fk": {
+          "name": "stock_ingredient_unit_fk",
+          "tableFrom": "stock",
+          "tableTo": "ingredients",
+          "schemaTo": "pantry",
+          "columnsFrom": ["ingredient_id", "unit"],
+          "columnsTo": ["id", "unit"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "stock_household_id_ingredient_id_pk": {
+          "name": "stock_household_id_ingredient_id_pk",
+          "columns": ["household_id", "ingredient_id"]
+        }
+      },
+      "uniqueConstraints": {
+        "stock_household_id_ingredient_id_unit_unique": {
+          "name": "stock_household_id_ingredient_id_unit_unique",
+          "nullsNotDistinct": false,
+          "columns": ["household_id", "ingredient_id", "unit"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "stock_quantity_check": {
+          "name": "stock_quantity_check",
+          "value": "\"pantry\".\"stock\".\"quantity\" >= 0 AND \"pantry\".\"stock\".\"quantity\" <= 999999999999.999999\n          AND scale(\"pantry\".\"stock\".\"quantity\") <= 6\n          AND (\"pantry\".\"stock\".\"unit\" <> 'each' OR \"pantry\".\"stock\".\"quantity\" = trunc(\"pantry\".\"stock\".\"quantity\"))"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "pantry.stock_unit": {
+      "name": "stock_unit",
+      "schema": "pantry",
+      "values": ["g", "ml", "each"]
+    }
+  },
+  "schemas": {
+    "pantry": "pantry"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

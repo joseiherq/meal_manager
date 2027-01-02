@@ -1,6 +1,6 @@
 # Architecture proposal
 
-Meal Manager uses a single NestJS process, a standard Docker image and one PostgreSQL database for the first household. The [approved baseline](adr/0002-approved-technology-baseline.md) fixes the language, framework and development platform. The application shape, persistence, conversational transport and testing tools are proposals in the [decision records](adr/README.md).
+Meal Manager uses a single NestJS process, a standard Docker image and one PostgreSQL database for the first household. The [approved baseline](adr/0002-approved-technology-baseline.md) fixes the language, framework and development platform. Jest and npm are approved, as are PostgreSQL, Drizzle ORM and node-postgres under the [persistence decision](adr/0004-postgresql-and-data-access.md). The application shape and conversational transport remain proposals in the [decision records](adr/README.md).
 
 ## Modules and dependencies
 
@@ -20,6 +20,10 @@ A suggestion provider can propose menus or parse natural language. Treat its out
 The root NestJS module composes the liveness controller in `src/http/`. The bootstrap validates the process port in `src/config/` and registers a global HTTP exception filter. Liveness returns a fixed response and has no application or outgoing dependency. Add domain code, use cases and ports when a vertical slice needs them.
 
 The HTTP boundary sends generic error messages and emits JSON events for startup and server errors. Error events exclude request paths, bodies, headers, raw exception messages and stacks. Shutdown hooks handle process termination. The container runs as an unprivileged user.
+
+### Phase 2.2 persistence evaluation
+
+The internal composition starts at `openPantryPersistence`, which provides the `Pantry` use case and a close function. The use case accepts a trusted household and actor scope, normalises stock changes and calls its persistence port. The Drizzle adapter owns SQL, locks and the transaction. The liveness endpoint keeps its process-only dependency. A future conversational adapter must supply the scope from verified membership before calling the use case. [Persistence evaluation](adr/0004-postgresql-and-data-access.md)
 
 ## Data and invariants
 
@@ -41,6 +45,6 @@ Build and run the same Docker image across candidate hosts. Keep state in Postgr
 
 Use domain unit tests for quantity rules, deductions and list calculation. Run application tests with fake adapters for permissions and use-case branching. Use disposable real PostgreSQL for migrations, transaction contention, tenant isolation and replay. Use adapter and end-to-end checks for client authentication, direct writes, clarification without writes, risk-triggered confirmation, retries and end-user timing. Run the [hosted feasibility test](adr/0007-conversational-feasibility-gate.md) before the MVP. [Tooling decision](adr/0006-testing-and-package-management.md)
 
-The scaffold workflow checks a locked install, formatting, lint, types, unit and HTTP end-to-end tests, then builds and smoke-tests the container. It runs on pull requests to `main` and pushes to `main` with read-only repository permissions. Add PostgreSQL integration checks during the persistence spike. Approved releases may reuse a checked image by digest. Keep deployment and migrations behind an explicitly authorised release step. The [roadmap](ROADMAP.md) defines when to add these capabilities.
+The workflow checks a locked install, formatting, lint, types, unit and HTTP end-to-end tests, disposable PostgreSQL integration and migration rehearsals, and the production container build and smoke test. It runs on pull requests to `main` and pushes to `main` with read-only repository permissions. Approved releases may reuse a checked image by digest. Keep deployment and migrations behind an explicitly authorised release step. The [roadmap](ROADMAP.md) defines when to add these capabilities.
 
 Keep these boundaries in one process while it serves the first family. Add queues or separate services when measured limits or a requirement for durable asynchronous work justify the operating cost.
