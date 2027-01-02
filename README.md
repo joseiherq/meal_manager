@@ -2,7 +2,7 @@
 
 Meal Manager helps a household plan a varied week of meals, share pantry stock and turn a menu into a shopping list. The first users are two adults in a family of four. They can revise individual dishes and record purchases or consumption in everyday language. Voice is the preferred input where the chosen conversational client can support it.
 
-The repository is in the foundations phase. TypeScript, NestJS, GitHub and Codex Cloud are approved. Hosting, the conversational interface and the remaining technical choices are tracked as proposals. The application will run in the cloud independently of household computers.
+The Phase 2 backend scaffold serves a process liveness endpoint. TypeScript, NestJS, GitHub and Codex Cloud are the approved baseline. See the decision records for the status of the other technical choices.
 
 - [Product](docs/PRODUCT.md) defines the MVP and its acceptance criteria.
 - [Architecture](docs/ARCHITECTURE.md) describes the proposed application and its data flows.
@@ -11,4 +11,42 @@ The repository is in the foundations phase. TypeScript, NestJS, GitHub and Codex
 - [Decision records](docs/adr/README.md) capture the rationale and status of each architectural decision.
 - [Repository instructions](AGENTS.md) describe how to work here.
 
-There is no application to run at this stage. Start from the next milestone in the roadmap.
+## Run locally
+
+Use Node.js **24.24.0** (LTS) and its bundled npm **11.21.3**. The project pins both versions. If you use nvm, run `nvm install` and `nvm use` from the repository root.
+
+```sh
+npm ci
+cp .env.example .env
+npm run build
+npm start
+```
+
+The service listens on `0.0.0.0`. Set `PORT` to an integer from 1 to 65535 (default 3000). `npm start` loads an optional `.env` file. Variables already set in the process take precedence. Invalid configuration stops startup before the HTTP listener opens.
+
+```sh
+curl -fsS http://localhost:3000/health
+```
+
+`GET /health` returns HTTP 200 with `{"status":"ok"}`. It checks process liveness. Startup and server failures are logged as JSON.
+
+## Verify and build
+
+```sh
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Run `npm run format` to apply the formatter to the scaffold. Jest runs the compiled unit and HTTP end-to-end tests. The production build writes to `dist/`.
+
+## Run the production container
+
+```sh
+docker build --tag meal-manager:local .
+docker run --rm --publish 127.0.0.1:3000:3000 meal-manager:local
+```
+
+Use the same health check to verify the container. For a custom internal port, pass `--env PORT=<port>` and map the host port to that internal port. The runtime image ships compiled application code and production dependencies and runs as the unprivileged `node` user.

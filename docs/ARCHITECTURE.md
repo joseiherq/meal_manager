@@ -15,6 +15,12 @@ Each module keeps business rules in TypeScript domain types and use cases. Appli
 
 A suggestion provider can propose menus or parse natural language. Treat its output as input to validate against typed commands. Prompt content and generated text never confer permissions. The application layer applies the [approved risk policy](adr/0008-risk-based-conversational-execution.md) to typed requests using the current state. Execute eligible commands directly, return a clarification without persisting a mutation when facts are unresolved, or create a short-lived pending action when confirmation is required. Bind pending actions to the actor, household and exact payload. Revalidate permission and relevant data before committing either path. Apply corrections or reversals as new authorised operations, using compensating stock movements or a version-checked menu update as applicable. [Conversation proposal](adr/0005-conversational-integration.md)
 
+### Phase 2.1 scaffold
+
+The root NestJS module composes the liveness controller in `src/http/`. The bootstrap validates the process port in `src/config/` and registers a global HTTP exception filter. Liveness returns a fixed response and has no application or outgoing dependency. Add domain code, use cases and ports when a vertical slice needs them.
+
+The HTTP boundary sends generic error messages and emits JSON events for startup and server errors. Error events exclude request paths, bodies, headers, raw exception messages and stacks. Shutdown hooks handle process termination. The container runs as an unprivileged user.
+
 ## Data and invariants
 
 - **Household scope.** Resolve the household from verified membership before executing a use case. Scope reads and writes by household ID. Include it in unique constraints and cross-record foreign keys where relationships must remain inside a household. Grant the runtime role only the access it needs. Keep migration authority in a separate role. Test access against at least two households.
@@ -35,6 +41,6 @@ Build and run the same Docker image across candidate hosts. Keep state in Postgr
 
 Use domain unit tests for quantity rules, deductions and list calculation. Run application tests with fake adapters for permissions and use-case branching. Use disposable real PostgreSQL for migrations, transaction contention, tenant isolation and replay. Use adapter and end-to-end checks for client authentication, direct writes, clarification without writes, risk-triggered confirmation, retries and end-user timing. Run the [hosted feasibility test](adr/0007-conversational-feasibility-gate.md) before the MVP. [Tooling decision](adr/0006-testing-and-package-management.md)
 
-Once the scaffold is authorised, GitHub Actions should check a locked install, formatting, lint, types, unit and PostgreSQL integration tests, then build and smoke-test the container. Run checks for pull requests with minimal permissions and no production credentials. Approved releases may reuse a checked image by digest. Keep deployment and migrations behind an explicitly authorised release step. The [roadmap](ROADMAP.md) defines when to add these capabilities.
+The scaffold workflow checks a locked install, formatting, lint, types, unit and HTTP end-to-end tests, then builds and smoke-tests the container. It runs on pull requests to `main` and pushes to `main` with read-only repository permissions. Add PostgreSQL integration checks during the persistence spike. Approved releases may reuse a checked image by digest. Keep deployment and migrations behind an explicitly authorised release step. The [roadmap](ROADMAP.md) defines when to add these capabilities.
 
 Keep these boundaries in one process while it serves the first family. Add queues or separate services when measured limits or a requirement for durable asynchronous work justify the operating cost.

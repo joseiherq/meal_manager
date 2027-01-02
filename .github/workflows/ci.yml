@@ -1,0 +1,39 @@
+name: Backend CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Build and smoke-test the production image
+        run: |
+          docker build --tag meal-manager:ci .
+          container_id=$(docker run --detach --publish 127.0.0.1::3000 meal-manager:ci)
+          trap 'docker logs "$container_id"; docker rm --force "$container_id" >/dev/null' EXIT
+          test "$(docker exec "$container_id" id -u)" -ne 0
+          address=$(docker port "$container_id" 3000/tcp)
+          response=$(curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-max-time 20 --max-time 3 "http://$address/health")
+          test "$response" = '{"status":"ok"}'
