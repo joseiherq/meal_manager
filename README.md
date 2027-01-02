@@ -2,7 +2,7 @@
 
 Meal Manager helps a household plan a varied week of meals, share pantry stock and turn a menu into a shopping list. The first users are two adults in a family of four. They can revise individual dishes and record purchases or consumption in everyday language. Voice is the preferred input where the chosen conversational client can support it.
 
-The Phase 2 backend scaffold serves a process liveness endpoint. TypeScript, NestJS, GitHub and Codex Cloud are the approved baseline. See the decision records for the status of the other technical choices.
+The Phase 2 backend serves a process liveness endpoint and an optional local MCP adapter for pantry stock. TypeScript, NestJS, GitHub and Codex Cloud are the approved baseline. See the decision records for the status of the other technical choices.
 
 - [Product](docs/PRODUCT.md) defines the MVP and its acceptance criteria.
 - [Architecture](docs/ARCHITECTURE.md) describes the proposed application and its data flows.
@@ -22,7 +22,7 @@ npm run build
 npm start
 ```
 
-The service listens on `0.0.0.0`. Set `PORT` to an integer from 1 to 65535 (default 3000). `npm start` loads an optional `.env` file. Variables already set in the process take precedence. Invalid configuration stops startup before the HTTP listener opens.
+The service listens on `0.0.0.0` in its default health-only configuration. The local MCP trial binds the service to numeric loopback. Set `PORT` to an integer from 1 to 65535 (default 3000). `npm start` loads an optional `.env` file. Variables already set in the process take precedence. Invalid configuration stops startup before the HTTP listener opens.
 
 ```sh
 curl -fsS http://localhost:3000/health
@@ -53,7 +53,7 @@ Use the same health check to verify the container. For a custom internal port, p
 
 ## Local PostgreSQL feasibility test
 
-The persistence test uses PostgreSQL 17 in Docker Compose and runs through the internal pantry use case. The NestJS service starts independently and continues to expose only liveness. Use the sample configuration with a disposable local database.
+The persistence test uses PostgreSQL 17 in Docker Compose and runs through the internal pantry use case. The NestJS service starts independently when the optional MCP configuration is absent. Use the sample configuration with a disposable local database.
 
 ```sh
 cp -n .env.example .env
@@ -70,3 +70,7 @@ Compose publishes PostgreSQL on loopback. Keep `NODE_ENV=development` in the loc
 The TLS suite also requires the OpenSSL command-line tool. Hosted and production connections require verified TLS. [PostgreSQL connection policy](docs/POSTGRESQL.md#connection-tls)
 
 Use `npm run db:generate -- --name <description>` to generate SQL and schema snapshots. Review all generated changes before running them. See the [migration and recovery procedure](docs/POSTGRESQL.md) and the [approved persistence decision](docs/adr/0004-postgresql-and-data-access.md).
+
+## Local MCP trial
+
+The trial exposes stock reads, purchases and consumption via the official MCP SDK. It uses disposable actors from two households and the experimental rice, milk and eggs catalogue. Follow the [MCP walkthrough](docs/MCP.md) to seed the database, generate individual credentials, discover tools and verify a replay without external accounts. Run `npm run test:mcp` for the real SDK and PostgreSQL integration checks. The [hosted checklist](docs/MCP.md#phase-24-hosted-feasibility) covers the evidence still needed from Muse.

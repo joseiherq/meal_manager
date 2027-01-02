@@ -19,7 +19,9 @@ async function bootstrap(): Promise<void> {
 
   const app = await createApp();
   try {
-    await app.listen(port, "0.0.0.0");
+    const host =
+      process.env.MCP_LOCAL_MEMBERS === undefined ? "0.0.0.0" : "127.0.0.1";
+    await app.listen(port, host);
   } catch (error) {
     await app.close();
     throw error;

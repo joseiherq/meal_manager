@@ -2,9 +2,11 @@
 
 ## Current state
 
-Phase 1 was merged in [pull request #2](https://github.com/joseiherq/meal_manager/pull/2). Phase 2.1 added the NestJS scaffold in [pull request #3](https://github.com/joseiherq/meal_manager/pull/3). The owner approved npm and Jest after reviewing Phase 2.1. Phase 2.2 adds the local persistence evaluation, with an internal stock use case and disposable data. The owner approved PostgreSQL, Drizzle ORM and node-postgres after reviewing [pull request #4](https://github.com/joseiherq/meal_manager/pull/4). The schema choices remain experimental and the hosting provider decision remains open.
+Phase 1 was merged in [pull request #2](https://github.com/joseiherq/meal_manager/pull/2). Phase 2.1 added the NestJS scaffold in [pull request #3](https://github.com/joseiherq/meal_manager/pull/3). The owner approved npm and Jest after reviewing Phase 2.1. Phase 2.2 added the local persistence evaluation, with an internal stock use case and disposable data. The owner approved PostgreSQL, Drizzle ORM and node-postgres after reviewing [pull request #4](https://github.com/joseiherq/meal_manager/pull/4). The schema choices remain experimental and the hosting provider decision remains open.
 
 The approved baseline is TypeScript, NestJS, GitHub and Codex Cloud. The project owner also approved the [Phase 2 hosted feasibility gate](adr/0007-conversational-feasibility-gate.md) and [risk-based conversational execution](adr/0008-risk-based-conversational-execution.md). See the [decision register](adr/README.md) for proposals awaiting review.
+
+Phase 2.3 adds a local Streamable HTTP MCP adapter for pantry reads, purchases and consumption. It uses the official SDK, individual test credentials and PostgreSQL. [Local walkthrough and hosted checklist](MCP.md)
 
 ## Open decisions and blockers
 
@@ -18,7 +20,21 @@ The approved baseline is TypeScript, NestJS, GitHub and Codex Cloud. The project
 
 ## Next action
 
-The [persistence stack is approved](adr/0004-postgresql-and-data-access.md). Request separate owner approval for the [hosted feasibility test](adr/0007-conversational-feasibility-gate.md) before provisioning, contracting or using trial credentials. Phase 3 remains gated on a validated conversational client.
+Request separate owner approval for the [hosted feasibility test](adr/0007-conversational-feasibility-gate.md) before provisioning, contracting or using trial credentials. Phase 3 remains gated on a validated conversational client.
+
+## Phase 2.3 checks
+
+| Acceptance criterion | Result |
+| --- | --- |
+| SDK and transport | The pinned SDK 1.32.3 client negotiated `2025-11-25` and discovered the three tools with strict schemas. A separate initialisation accepted revision `2025-03-26`. MCP tests exercised body limits, malformed requests, unsupported headers and methods, local Host and Origin checks, and shutdown. |
+| Identity and stock | Two individually authenticated adults shared an exact PostgreSQL balance. A third had independent stock. Missing and invalid credentials, denied membership, read-only writes and spoofed scope were rejected. |
+| Safe execution | Invalid units, ingredients and quantities, insufficient stock and out-of-scope changes had no persistent effect. Successful direct changes recorded actor, household, operation ID and execution path. The provisional limits are 5 kg, 5 l or 30 items per action. |
+| Retry and contention | A dropped response after commit replayed the stored result with a different JSON-RPC ID and applied no second change. Conflicting arguments were rejected. Concurrent duplicate purchases applied once and competing deductions preserved a non-negative balance. |
+| Locked verification | Node.js 24.24.0 and npm 11.21.3 passed locked install, formatting, lint, type checks, compilation, 27 existing unit and HTTP tests, 13 PostgreSQL pantry tests, 7 SDK integration tests and 1 migration rehearsal. Drizzle generation found no schema drift. The production dependency audit reported zero findings. |
+| Manual walkthrough | The repository SDK client discovered tools, showed shared stock and isolation, recorded a purchase and consumption, and replayed the purchase without changing the current balance. |
+| Container and TLS | All three certificate checks passed locally and in CI. The production image built from the committed Dockerfile, discovered all three tools, persisted a write over verified PostgreSQL TLS and exited cleanly on SIGTERM in GitHub Actions. Cloud built the image with a temporary Dockerfile that mounted the proxy CA and combined build steps to save disk space. The Cloud disk limit prevented running both containers there. [CI run](https://github.com/joseiherq/meal_manager/actions/runs/53229144197) |
+
+The local identity mechanism and SDK replay test are evidence for the adapter only. The real Muse authentication flow, public HTTPS, managed database, client action identity after interruptions, voice, latencies, timeouts and costs still need the authorised mobile trial. [Phase 2.4 checklist](MCP.md#phase-24-hosted-feasibility)
 
 ## Phase 2.2 checks
 

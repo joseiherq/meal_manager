@@ -11,7 +11,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { StockResult } from "../application/pantry";
+import type { StockExecutionPath, StockResult } from "../application/pantry";
 
 export const pantry = pgSchema("pantry");
 export const stockUnit = pantry.enum("stock_unit", ["g", "ml", "each"]);
@@ -67,11 +67,16 @@ export const operations = pantry.table(
     operationId: uuid("operation_id").notNull(),
     payload: text().notNull(),
     result: jsonb().$type<StockResult>(),
+    executionPath: text("execution_path").$type<StockExecutionPath>(),
   },
   (table) => [
     primaryKey({
       columns: [table.householdId, table.actorId, table.operationId],
     }),
+    check(
+      "operation_execution_path_check",
+      sql`${table.executionPath} = 'direct'`,
+    ),
   ],
 );
 

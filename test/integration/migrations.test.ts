@@ -61,6 +61,32 @@ test("applies pending migrations without losing stock from the initial revision"
     );
     expect(before.rows[0].movements).toBeNull();
 
+    const operationsTag = journal.entries[1].tag;
+    await copyFile(
+      join(bundle, `${operationsTag}.sql`),
+      join(baseline, `${operationsTag}.sql`),
+    );
+    await writeFile(
+      join(baseline, "meta/_journal.json"),
+      JSON.stringify({ ...journal, entries: journal.entries.slice(0, 2) }),
+    );
+    await applyMigrations(connection, baseline);
+    const operationId = randomUUID();
+    const previousResult = {
+      balances: [{ ingredientId, quantity: "2.125", unit: "g" }],
+    };
+    await connection.query(
+      `INSERT INTO pantry.operations (household_id, actor_id, operation_id, payload, result)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        householdId,
+        randomUUID(),
+        operationId,
+        JSON.stringify([[ingredientId, "add", "g", "2.125"]]),
+        previousResult,
+      ],
+    );
+
     await applyMigrations(connection);
     await applyMigrations(connection);
     const after = await connection.query(
@@ -72,6 +98,13 @@ test("applies pending migrations without losing stock from the initial revision"
       [householdId, ingredientId],
     );
     expect(result.rows).toEqual([{ quantity: "2.125" }]);
+    const previousOperation = await connection.query(
+      "SELECT result, execution_path FROM pantry.operations WHERE operation_id = $1",
+      [operationId],
+    );
+    expect(previousOperation.rows).toEqual([
+      { result: previousResult, execution_path: null },
+    ]);
     const history = await connection.query(
       "SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations",
     );
