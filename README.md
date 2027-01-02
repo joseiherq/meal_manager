@@ -1,35 +1,14 @@
 # Meal Manager
 
-A project for planning meals.
+Meal Manager helps a household plan a varied week of meals, share pantry stock and turn a menu into a shopping list. The first users are two adults in a family of four. They can revise individual dishes and record purchases or consumption in everyday language. Voice is the preferred input where the chosen conversational client can support it.
 
-## Inventory proof of concept
+The repository is in the foundations phase. TypeScript, NestJS, GitHub and Codex Cloud are approved. Hosting, the conversational interface and the remaining technical choices are tracked as proposals. The application will run in the cloud independently of household computers.
 
-This disposable prototype keeps stock by product identifier in memory for the
-lifetime of each `Inventory` instance. It uses Python 3.12 and requires no
-external dependencies.
+- [Product](docs/PRODUCT.md) defines the MVP and its acceptance criteria.
+- [Architecture](docs/ARCHITECTURE.md) describes the proposed application and its data flows.
+- [Roadmap](docs/ROADMAP.md) defines the delivery phases and their gates.
+- [Progress](docs/PROGRESS.md) records completed work, open decisions and the next task.
+- [Decision records](docs/adr/README.md) capture the rationale and status of each architectural decision.
+- [Repository instructions](AGENTS.md) describe how to work here.
 
-From the repository root, start an interactive session with `python3.12 -B`:
-
-```python
->>> from inventory import Inventory
->>> inventory = Inventory()
->>> inventory.add_stock("rice", 5)
->>> inventory.get_stock("rice")
-5
->>> inventory.remove_stock("rice", 2)
->>> inventory.get_stock("rice")
-3
-
-```
-
-Queries for unknown products return zero. Additions and removals require positive
-integers. Invalid quantities and removals that exceed available stock raise
-`ValueError` and leave stock unchanged.
-
-## Run the tests
-
-From the repository root, run:
-
-```sh
-python3.12 -B -m unittest discover -v
-```
+There is no application to run at this stage. Start from the next milestone in the roadmap.
