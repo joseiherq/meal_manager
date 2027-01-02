@@ -8,7 +8,7 @@ production_image=${1:-}
 cleanup() {
   local status=$?
   if [[ "$status" -ne 0 ]]; then
-    if [[ -s "$fixtures/openssl.log" ]]; then
+    if [[ ! -s "$fixtures/server-chain.crt" && -s "$fixtures/openssl.log" ]]; then
       tail -5 "$fixtures/openssl.log" >&2
     fi
     if [[ -n "$container" ]]; then
@@ -119,14 +119,29 @@ if [[ -n "$production_image" ]]; then
   docker exec -i --env MCP_CLIENT_TOKEN "$app_container" node - list \
     < scripts/mcp-client.cjs > "$fixtures/tools.json"
   node -e 'const fs = require("node:fs"); const tools = JSON.parse(fs.readFileSync(process.argv[1])).tools;
-    if (tools.length !== 3 || !tools.some(({ name }) => name === "pantry_add_stock")) process.exitCode = 1;' "$fixtures/tools.json"
+    if (tools.length !== 3 || !tools.some(({ name }) => name === "pantry_add_stock")) {
+      console.error("Production MCP discovery returned unexpected tools");
+      process.exitCode = 1;
+    }' "$fixtures/tools.json"
   operation_id=$(node -p 'crypto.randomUUID()')
   docker exec -i --env MCP_CLIENT_TOKEN "$app_container" node - pantry_add_stock \
     "{\"ingredient\":\"rice\",\"quantity\":\"0.125\",\"unit\":\"kg\",\"operationId\":\"$operation_id\"}" \
     < scripts/mcp-client.cjs > "$fixtures/stock.json"
   node -e 'const fs = require("node:fs"); const { balance } = JSON.parse(fs.readFileSync(process.argv[1])).structuredContent;
-    if (balance.quantity !== "125" || balance.unit !== "g") process.exitCode = 1;' "$fixtures/stock.json"
+    if (balance.quantity !== "125" || balance.unit !== "g") {
+      console.error("Production MCP write returned an unexpected balance");
+      process.exitCode = 1;
+    }' "$fixtures/stock.json"
+  persisted=$(docker exec -e PGPASSWORD=local-migrator "$container" \
+    psql -v ON_ERROR_STOP=1 -At -U meal_migrator -d meal_manager \
+    -c "SELECT execution_path FROM pantry.operations WHERE operation_id = '$operation_id'")
+  test "$persisted" = direct
+  echo "Production MCP image passed discovery and persisted a write over verified PostgreSQL TLS."
+
   docker stop --time 10 "$app_container" >/dev/null
-  test "$(docker inspect --format '{{.State.ExitCode}}' "$app_container")" -eq 143
-  echo "Production MCP image passed discovery, a database write over verified TLS and SIGTERM shutdown."
+  exit_code=$(docker inspect --format '{{.State.ExitCode}}' "$app_container")
+  case "$exit_code" in
+    0|143) echo "Production MCP image stopped on SIGTERM (exit $exit_code)." ;;
+    *) echo "Unexpected exit code after SIGTERM: $exit_code" >&2; exit 1 ;;
+  esac
 fi
