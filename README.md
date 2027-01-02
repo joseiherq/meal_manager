@@ -62,8 +62,11 @@ npm run build
 npm run db:migrate
 npm run test:integration
 npm run test:migrations
+npm run test:tls
 ```
 
-Compose publishes PostgreSQL on loopback. If port 5432 is occupied, set `POSTGRES_PORT` and update the port in the three database URLs. The pantry adapter uses `DATABASE_URL`. The migration command uses `DATABASE_MIGRATION_URL`. The migration test uses a separate, initially empty database set by `DATABASE_UPGRADE_MIGRATION_URL`. For another upgrade rehearsal, start a fresh disposable Compose project or reset its test volume. `docker compose down` retains the local volume. Adding `--volumes` deletes its database contents.
+Compose publishes PostgreSQL on loopback. Keep `NODE_ENV=development` in the local `.env` when using the sample plaintext URLs. If port 5432 is occupied, set `POSTGRES_PORT` and update the port in the three database URLs. The pantry adapter uses `DATABASE_URL`. The migration command uses `DATABASE_MIGRATION_URL`. The migration test uses a separate, initially empty database set by `DATABASE_UPGRADE_MIGRATION_URL`. For another upgrade rehearsal, start a fresh disposable Compose project or reset its test volume. `docker compose down` retains the local volume. Adding `--volumes` deletes its database contents.
 
-Use `npm run db:generate -- --name <description>` to generate SQL and schema snapshots. Review all generated changes before running them. See the [migration and recovery procedure](docs/POSTGRESQL.md) and the [persistence evaluation](docs/adr/0004-postgresql-and-data-access.md).
+The TLS suite also requires the OpenSSL command-line tool. Hosted and production connections require verified TLS. [PostgreSQL connection policy](docs/POSTGRESQL.md#connection-tls)
+
+Use `npm run db:generate -- --name <description>` to generate SQL and schema snapshots. Review all generated changes before running them. See the [migration and recovery procedure](docs/POSTGRESQL.md) and the [approved persistence decision](docs/adr/0004-postgresql-and-data-access.md).

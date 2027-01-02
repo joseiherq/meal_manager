@@ -13,10 +13,11 @@ export function readPostgresConfig(
     const user = decodeURIComponent(url.username);
     const password = decodeURIComponent(url.password);
     const database = decodeURIComponent(url.pathname.slice(1));
+    const host = url.hostname.replace(/^\[|\]$/g, "");
     const sslMode = url.searchParams.get("sslmode") ?? "verify-full";
     if (
       !["postgres:", "postgresql:"].includes(url.protocol) ||
-      !url.hostname ||
+      !host ||
       !user ||
       !password ||
       !database ||
@@ -31,8 +32,16 @@ export function readPostgresConfig(
       throw new Error();
     }
 
+    if (
+      sslMode === "disable" &&
+      (!["development", "test"].includes(environment.NODE_ENV ?? "") ||
+        !["127.0.0.1", "::1"].includes(host))
+    ) {
+      throw new Error();
+    }
+
     return {
-      host: url.hostname.replace(/^\[|\]$/g, ""),
+      host,
       port: url.port ? Number(url.port) : 5432,
       user,
       password,
@@ -44,7 +53,7 @@ export function readPostgresConfig(
     };
   } catch {
     throw new Error(
-      `${variable} must be a PostgreSQL URL with explicit credentials and a database, using sslmode=verify-full or disable`,
+      `${variable} must be a PostgreSQL URL with explicit credentials and a database, using sslmode=verify-full (disable is only allowed on numeric loopback in development or test)`,
     );
   }
 }

@@ -2,7 +2,7 @@
 
 ## Current state
 
-Phase 1 was merged in [pull request #2](https://github.com/joseiherq/meal_manager/pull/2). Phase 2.1 added the NestJS scaffold in [pull request #3](https://github.com/joseiherq/meal_manager/pull/3). The owner approved npm and Jest after reviewing Phase 2.1. Phase 2.2 adds the local PostgreSQL and Drizzle evaluation, with an internal stock use case and disposable data.
+Phase 1 was merged in [pull request #2](https://github.com/joseiherq/meal_manager/pull/2). Phase 2.1 added the NestJS scaffold in [pull request #3](https://github.com/joseiherq/meal_manager/pull/3). The owner approved npm and Jest after reviewing Phase 2.1. Phase 2.2 adds the local persistence evaluation, with an internal stock use case and disposable data. The owner approved PostgreSQL, Drizzle ORM and node-postgres after reviewing [pull request #4](https://github.com/joseiherq/meal_manager/pull/4). The schema choices remain experimental and the hosting provider decision remains open.
 
 The approved baseline is TypeScript, NestJS, GitHub and Codex Cloud. The project owner also approved the [Phase 2 hosted feasibility gate](adr/0007-conversational-feasibility-gate.md) and [risk-based conversational execution](adr/0008-risk-based-conversational-execution.md). See the [decision register](adr/README.md) for proposals awaiting review.
 
@@ -13,12 +13,12 @@ The approved baseline is TypeScript, NestJS, GitHub and Codex Cloud. The project
 | Conversational client | In Phase 2, test mobile Muse against cloud-hosted NestJS and PostgreSQL with two authenticated adults sharing a pantry. Record MCP reads and writes, voice, observed costs and response timings. If Muse fails, validate Telegram before starting Phase 3. |
 | First interaction | Measure host and database wake-up through the chosen client and obtain both adults' feedback. User acceptance of a long first request remains unresolved. |
 | Hosting and cost | Recheck current plans, eligible regions, suspension, quotas and overage behaviour. Confirm the full recurring cost of any external model, transcription, messaging, identity or backup dependency before approving them. |
-| Persistence | Review the local evidence in [ADR 0004](adr/0004-postgresql-and-data-access.md) before approving PostgreSQL and Drizzle. Test provider roles, verified TLS and pooler behaviour in an authorised hosted trial. |
+| Persistence | Verify the provider certificate chain and endpoint identities, runtime pooler behaviour, migration session preservation and role permissions in an authorised hosted trial. |
 | Recovery | Identify an independent backup location and approved runner, then agree acceptable loss and recovery times and verify a restore before the hosted pilot. |
 
 ## Next action
 
-Review the Phase 2.2 pull request and decide [ADR 0004](adr/0004-postgresql-and-data-access.md). Then request separate owner approval for the [hosted feasibility test](adr/0007-conversational-feasibility-gate.md) before provisioning, contracting or using trial credentials. Phase 3 remains gated on a validated conversational client.
+The [persistence stack is approved](adr/0004-postgresql-and-data-access.md). Request separate owner approval for the [hosted feasibility test](adr/0007-conversational-feasibility-gate.md) before provisioning, contracting or using trial credentials. Phase 3 remains gated on a validated conversational client.
 
 ## Phase 2.2 checks
 
@@ -39,6 +39,12 @@ The database checks use the digest-pinned PostgreSQL 17.10 Compose image, isolat
 | Docker | The local production image ran as a non-root user, returned the liveness response and exited cleanly on SIGTERM. Cloud required a temporary build file to mount its proxy CA for the npm steps. TLS verification remained enabled. GitHub Actions uses the committed Dockerfile. |
 
 The production dependency audit reported zero findings. The full audit reported 22 moderate findings across the development-only Jest and Drizzle Kit trees. Drizzle Kit pulls an older esbuild via its deprecated loader. Only migration generation runs that tooling, and the production image excludes it.
+
+## Phase 2.2 TLS review
+
+`npm run test:tls` passed three cases against disposable PostgreSQL 17.10. Node accepted an encrypted connection for `localhost` with a trusted root and the server-supplied intermediate. It rejected the chain without the trusted root and rejected the same certificate for `127.0.0.1`, which was absent from the certificate. The connection uses node-postgres and Node's standard trust and identity checks. GitHub Actions runs the same fixture.
+
+URL tests also passed for runtime and migration connections. `sslmode=disable` is limited to explicit development or test environments on literal loopback addresses. The regression pass included 27 unit and HTTP end-to-end cases, 13 pantry integration cases and the migration rehearsal. The locked install, formatting, lint, type checks, compilation and workflow lint passed. The [connection policy](POSTGRESQL.md#connection-tls) documents hosted TLS, pooler and permissions checks still pending.
 
 ## Phase 2.1 checks
 

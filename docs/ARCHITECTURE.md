@@ -1,6 +1,6 @@
 # Architecture proposal
 
-Meal Manager uses a single NestJS process, a standard Docker image and one PostgreSQL database for the first household. The [approved baseline](adr/0002-approved-technology-baseline.md) fixes the language, framework and development platform. Jest and npm are also approved. The application shape, persistence and conversational transport remain proposals in the [decision records](adr/README.md).
+Meal Manager uses a single NestJS process, a standard Docker image and one PostgreSQL database for the first household. The [approved baseline](adr/0002-approved-technology-baseline.md) fixes the language, framework and development platform. Jest and npm are approved, as are PostgreSQL, Drizzle ORM and node-postgres under the [persistence decision](adr/0004-postgresql-and-data-access.md). The application shape and conversational transport remain proposals in the [decision records](adr/README.md).
 
 ## Modules and dependencies
 

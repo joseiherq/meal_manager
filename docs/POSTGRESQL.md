@@ -6,7 +6,17 @@ The [local procedure](../README.md#local-postgresql-feasibility-test) uses the o
 
 The local image initialises `meal_migrator` and `meal_runtime` with disposable credentials. The migration role owns the database and application objects. The runtime role can read the shared ingredient catalogue, read and change household-scoped balances and operation outcomes, and append movements. It cannot change the schema, edit the catalogue, access migration history or delete ledger rows. The Compose administrator is used to bootstrap the local database. Application code and its tests exercise normal reads and writes with the runtime role. The integration harness uses the migration role to load and inspect synthetic fixtures.
 
-The runtime and migration commands read their own PostgreSQL URLs. Supply a host, user, password and database explicitly. Percent-encode reserved characters in credentials. TLS defaults to `verify-full` with certificate verification. The local Compose examples set `sslmode=disable` for their loopback connections. The runtime pool has at most five connections. The migration command has one connection. Both use a five-second connection acquisition timeout and a 30-second idle timeout. The calling process closes its pool on shutdown.
+The runtime and migration commands read their own PostgreSQL URLs. Supply a host, user, password and database explicitly. Percent-encode reserved characters in credentials. The runtime pool has at most five connections. The migration command has one connection. Both use a five-second connection acquisition timeout and a 30-second idle timeout. The calling process closes its pool on shutdown.
+
+## Connection TLS
+
+Both the runtime and migration connection paths default to `sslmode=verify-full`. node-postgres enables Node's standard TLS verification with `rejectUnauthorized: true`, passes the configured host to Node, and uses the DNS name for SNI. Node verifies the certificate chain against its trust store and checks the configured DNS name or IP address against the certificate. If an authorised provider uses a private CA, add its trusted CA to the Node process at startup with `NODE_EXTRA_CA_CERTS` and keep `verify-full` enabled.
+
+The disposable Compose configuration sets `NODE_ENV=development` and explicitly uses `sslmode=disable` with `127.0.0.1`. The loader accepts plaintext only with `NODE_ENV=development` or `test` and the literal loopback address `127.0.0.1` or `::1`. All other configurations require verified TLS, including when `NODE_ENV` is unset. Run hosted processes and migrations with `NODE_ENV=production`.
+
+Run `npm run test:tls` with Docker and OpenSSL to start a separate disposable PostgreSQL instance. The test generates a private root, an intermediate and a server certificate for `localhost`. It verifies an encrypted connection when the client trusts the root and accepts the intermediate sent by PostgreSQL. It checks rejection of an untrusted chain and rejection of the trusted certificate when connecting to the IP address, which the certificate does not cover. The fixture removes the container, test database and temporary certificates.
+
+The local tests verify the driver and Node TLS behaviour. An authorised hosted rehearsal still needs to verify the actual trust chain and endpoint names, TLS on the runtime pooler and migration endpoint, session preservation for migrations and the configured role permissions.
 
 ## Applying migrations
 

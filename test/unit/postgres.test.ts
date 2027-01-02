@@ -4,6 +4,7 @@ test("decodes credentials and selects bounded role-specific pools", () => {
   expect(
     readPostgresConfig(
       {
+        NODE_ENV: "development",
         DATABASE_URL:
           "postgresql://test:p%40ss@[::1]:5433/meal_manager?sslmode=disable",
       },
@@ -23,6 +24,7 @@ test("decodes credentials and selects bounded role-specific pools", () => {
   expect(
     readPostgresConfig(
       {
+        NODE_ENV: "production",
         DATABASE_MIGRATION_URL:
           "postgres://migration:example@postgres.local/meal_manager",
       },
@@ -48,6 +50,29 @@ test.each([
   expect(() =>
     readPostgresConfig({ DATABASE_URL: value }, "DATABASE_URL"),
   ).toThrow(
-    /^DATABASE_URL must be a PostgreSQL URL with explicit credentials and a database, using sslmode=verify-full or disable$/,
+    "DATABASE_URL must be a PostgreSQL URL with explicit credentials and a database, using sslmode=verify-full (disable is only allowed on numeric loopback in development or test)",
+  );
+});
+
+test.each([
+  ["production", "127.0.0.1"],
+  [undefined, "127.0.0.1"],
+  ["development", "db.example.test"],
+  ["test", "localhost"],
+])("rejects plaintext PostgreSQL in %s at %s", (nodeEnv, host) => {
+  const url = `postgresql://test:example@${host}/meal_manager?sslmode=disable`;
+  const environment = {
+    NODE_ENV: nodeEnv,
+    DATABASE_URL: url,
+    DATABASE_MIGRATION_URL: url,
+  };
+
+  expect(() => readPostgresConfig(environment, "DATABASE_URL")).toThrow(
+    "disable is only allowed on numeric loopback in development or test",
+  );
+  expect(() =>
+    readPostgresConfig(environment, "DATABASE_MIGRATION_URL"),
+  ).toThrow(
+    "disable is only allowed on numeric loopback in development or test",
   );
 });

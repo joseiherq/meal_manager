@@ -38,6 +38,8 @@ jobs:
       - name: Remove disposable PostgreSQL instance
         if: always()
         run: docker compose down --volumes
+      - name: Verify PostgreSQL TLS
+        run: npm run test:tls
       - name: Build and smoke-test the production image
         run: |
           docker build --tag meal-manager:ci .

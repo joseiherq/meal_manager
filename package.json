@@ -19,6 +19,7 @@
     "test:integration": "npm run test:compile && node --env-file-if-exists=.env node_modules/jest/bin/jest.js --runInBand --testPathPatterns=/integration/pantry",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env dist/database/migrate.js",
+    "test:tls": "npm run test:compile && bash db/local/test-tls.sh",
     "test:migrations": "npm run test:compile && node --env-file-if-exists=.env node_modules/jest/bin/jest.js --runInBand --testPathPatterns=/integration/migrations",
     "test:compile": "node -e \"require('node:fs').rmSync('.test-dist', { recursive: true, force: true })\" && tsc"
   },
