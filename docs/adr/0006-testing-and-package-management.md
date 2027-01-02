@@ -21,4 +21,10 @@ Propose **Jest** for unit, application and NestJS adapter tests and **npm** with
 | Packages | pnpm | Shares a content store and checks dependency boundaries more strictly. Consider for workspace growth or material CI improvements. |
 | Packages | Yarn | Useful workspaces with additional install strategies. A single package has little need for another runtime setup and related constraints. |
 
-Tests should use real transactions for rollback, contention and idempotency checks. The local scaffold must prove the locked install, type checking, domain test execution and CI workflow before these choices become approved.
+Tests should use real transactions for rollback, contention and idempotency checks. Phase 2.1 validates the locked install, strict type checking, unit and HTTP end-to-end tests and the CI workflow. Add domain tests alongside the first business use cases. Record the results in [Progress](../PROGRESS.md) and retain Proposed status until the owner approves the decision.
+
+## Phase 2.1 configuration
+
+Use Node.js 24 LTS (24.24.0) with its bundled npm 11.21.3. Apply the same versions locally, in GitHub Actions and in the digest-pinned container. npm manages one application package with exact direct dependency versions and one committed lockfile. Both CI and Docker use `npm ci`.
+
+Use Jest 30.5.2 with JavaScript emitted by TypeScript 6.0.3. Use NestJS 11.2.16 with CommonJS for both the application and tests. The NestJS 12 trial required Jest's experimental VM modules flag for the HTTP suite. NestJS 11 runs the same suite without the flag. Compiling first keeps NestJS decorator metadata and avoids an additional Jest TypeScript transformer. The Jest end-to-end suite starts the real HTTP adapter on a loopback port and uses Node's built-in HTTP client.
