@@ -50,3 +50,20 @@ docker run --rm --publish 127.0.0.1:3000:3000 meal-manager:local
 ```
 
 Use the same health check to verify the container. For a custom internal port, pass `--env PORT=<port>` and map the host port to that internal port. The runtime image ships compiled application code and production dependencies and runs as the unprivileged `node` user.
+
+## Local PostgreSQL feasibility test
+
+The persistence test uses PostgreSQL 17 in Docker Compose and runs through the internal pantry use case. The NestJS service starts independently and continues to expose only liveness. Use the sample configuration with a disposable local database.
+
+```sh
+cp -n .env.example .env
+docker compose up --build --detach --wait postgres
+npm run build
+npm run db:migrate
+npm run test:integration
+npm run test:migrations
+```
+
+Compose publishes PostgreSQL on loopback. If port 5432 is occupied, set `POSTGRES_PORT` and update the port in the three database URLs. The pantry adapter uses `DATABASE_URL`. The migration command uses `DATABASE_MIGRATION_URL`. The migration test uses a separate, initially empty database set by `DATABASE_UPGRADE_MIGRATION_URL`. For another upgrade rehearsal, start a fresh disposable Compose project or reset its test volume. `docker compose down` retains the local volume. Adding `--volumes` deletes its database contents.
+
+Use `npm run db:generate -- --name <description>` to generate SQL and schema snapshots. Review all generated changes before running them. See the [migration and recovery procedure](docs/POSTGRESQL.md) and the [persistence evaluation](docs/adr/0004-postgresql-and-data-access.md).

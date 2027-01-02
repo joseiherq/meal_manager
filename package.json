@@ -15,12 +15,19 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "node -e \"require('node:fs').rmSync('.test-dist', { recursive: true, force: true })\" && tsc && jest --runInBand"
+    "test": "npm run test:compile && jest --runInBand --testPathIgnorePatterns=/integration/",
+    "test:integration": "npm run test:compile && node --env-file-if-exists=.env node_modules/jest/bin/jest.js --runInBand --testPathPatterns=/integration/pantry",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env dist/database/migrate.js",
+    "test:migrations": "npm run test:compile && node --env-file-if-exists=.env node_modules/jest/bin/jest.js --runInBand --testPathPatterns=/integration/migrations",
+    "test:compile": "node -e \"require('node:fs').rmSync('.test-dist', { recursive: true, force: true })\" && tsc"
   },
   "dependencies": {
     "@nestjs/common": "11.2.16",
     "@nestjs/core": "11.2.16",
     "@nestjs/platform-express": "11.2.16",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },
@@ -29,6 +36,8 @@
     "@types/express": "5.0.6",
     "@types/jest": "30.0.0",
     "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
     "eslint": "10.17.0",
     "jest": "30.5.2",
     "prettier": "3.10.3",

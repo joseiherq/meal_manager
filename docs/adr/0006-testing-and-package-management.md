@@ -1,6 +1,6 @@
 # ADR 0006 — Testing and package management
 
-**Status** — Proposed
+**Status** — Approved
 
 ## Context
 
@@ -8,7 +8,7 @@ The first release is one TypeScript/NestJS application with domain tests, adapte
 
 ## Decision
 
-Propose **Jest** for unit, application and NestJS adapter tests and **npm** with one committed lockfile and `npm ci` in CI. Confirm the chosen Node version and compatible test configuration in Phase 2, then use the same versions across development, CI and Docker. Run PostgreSQL integration tests against a disposable database. [Testing layers](../ARCHITECTURE.md#verification-and-delivery)
+Use **Jest** for unit, application and NestJS adapter tests and **npm** with one committed lockfile and `npm ci` in CI. Confirm the chosen Node version and compatible test configuration in Phase 2, then use the same versions across development, CI and Docker. Run PostgreSQL integration tests against a disposable database. [Testing layers](../ARCHITECTURE.md#verification-and-delivery)
 
 ## Alternatives and consequences
 
@@ -21,7 +21,7 @@ Propose **Jest** for unit, application and NestJS adapter tests and **npm** with
 | Packages | pnpm | Shares a content store and checks dependency boundaries more strictly. Consider for workspace growth or material CI improvements. |
 | Packages | Yarn | Useful workspaces with additional install strategies. A single package has little need for another runtime setup and related constraints. |
 
-Tests should use real transactions for rollback, contention and idempotency checks. Phase 2.1 validates the locked install, strict type checking, unit and HTTP end-to-end tests and the CI workflow. Add domain tests alongside the first business use cases. Record the results in [Progress](../PROGRESS.md) and retain Proposed status until the owner approves the decision.
+Tests should use real transactions for rollback, contention and idempotency checks. Phase 2.1 validates the locked install, strict type checking, unit and HTTP end-to-end tests and the CI workflow. Add domain tests alongside the first business use cases. The project owner approved npm and Jest after reviewing Phase 2.1. The [Phase 2.1 validation record](../PROGRESS.md#phase-21-checks) retains the results and dependency audit findings.
 
 ## Phase 2.1 configuration
 

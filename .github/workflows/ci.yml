@@ -28,6 +28,16 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Run PostgreSQL integration and migration checks
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach --wait postgres
+          npm run db:migrate
+          npm run test:integration
+          npm run test:migrations
+      - name: Remove disposable PostgreSQL instance
+        if: always()
+        run: docker compose down --volumes
       - name: Build and smoke-test the production image
         run: |
           docker build --tag meal-manager:ci .

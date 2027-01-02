@@ -10,4 +10,4 @@
 
 ## Next milestone
 
-Phase 2.1 establishes the local backend scaffold. Continue with the disposable PostgreSQL and ORM evaluation, then obtain separate authorisation for the smallest hosted test for [Phase 2 feasibility](adr/0007-conversational-feasibility-gate.md). Use pantry read and update fixtures to prove the client path before building the MVP. See [Progress](PROGRESS.md) for the current blockers.
+Review the [local PostgreSQL and Drizzle evaluation](adr/0004-postgresql-and-data-access.md) before adopting the persistence proposal. Then obtain separate authorisation for the smallest hosted test for [Phase 2 feasibility](adr/0007-conversational-feasibility-gate.md). Use pantry read and update fixtures to prove the client path before building the MVP. See [Progress](PROGRESS.md) for the current blockers.
