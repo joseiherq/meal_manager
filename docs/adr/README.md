@@ -8,5 +8,7 @@
 | [0004](0004-postgresql-and-data-access.md) | Proposed | PostgreSQL, data access and ORM choice |
 | [0005](0005-conversational-integration.md) | Proposed | Remote MCP, Muse validation and Telegram fallback |
 | [0006](0006-testing-and-package-management.md) | Proposed | Jest and npm |
+| [0007](0007-conversational-feasibility-gate.md) | Approved | Hosted conversational feasibility gate before the MVP |
+| [0008](0008-risk-based-conversational-execution.md) | Approved | Risk-based conversational execution |
 
 Approved records capture explicit project decisions. Proposed records describe a recommendation with its outstanding checks. Once a proposal is authorised, record the basis and evidence when changing its status. Link superseded decisions to their replacements.
