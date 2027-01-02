@@ -10,4 +10,4 @@
 
 ## Next milestone
 
-The owner approved [PostgreSQL, Drizzle ORM and node-postgres](adr/0004-postgresql-and-data-access.md) after the local evaluation. Obtain separate authorisation for the smallest hosted test for [Phase 2 feasibility](adr/0007-conversational-feasibility-gate.md). Use pantry read and update fixtures to prove the client path before building the MVP. See [Progress](PROGRESS.md) for the current blockers.
+The owner approved [PostgreSQL, Drizzle ORM and node-postgres](adr/0004-postgresql-and-data-access.md) after the local evaluation. Obtain separate authorisation for the smallest hosted test for [Phase 2 feasibility](adr/0007-conversational-feasibility-gate.md). Use the [local pantry MCP fixtures](MCP.md) and Phase 2.4 checklist to prove the mobile client path before building the MVP. See [Progress](PROGRESS.md) for the current blockers.

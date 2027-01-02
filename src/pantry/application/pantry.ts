@@ -1,4 +1,4 @@
-import { normaliseMovement } from "../domain/quantity";
+import { normaliseMovement, quantityScale } from "../domain/quantity";
 import type { InputUnit, StockUnit } from "../domain/quantity";
 
 // The incoming adapter must derive this scope from verified membership.
@@ -6,6 +6,8 @@ export interface PantryScope {
   householdId: string;
   actorId: string;
 }
+
+export type StockExecutionPath = "direct";
 
 interface StockChange {
   ingredientId: string;
@@ -38,7 +40,8 @@ export class PantryError extends Error {
       | "incompatible_unit"
       | "insufficient_stock"
       | "stock_limit_exceeded"
-      | "operation_conflict",
+      | "operation_conflict"
+      | "confirmation_required",
   ) {
     super(code);
   }
@@ -53,6 +56,7 @@ export interface PantryPersistence {
     scope: PantryScope,
     operationId: string,
     changes: readonly NormalisedStockChange[],
+    executionPath?: StockExecutionPath,
   ): Promise<StockResult>;
 }
 
@@ -79,10 +83,27 @@ export class Pantry {
     );
   }
 
-  async changeStock(
+  changeStockDirect(
+    scope: PantryScope,
+    operationId: string,
+    change: StockChange,
+  ): Promise<StockResult> {
+    return this.applyStockChanges(scope, operationId, [change], "direct");
+  }
+
+  changeStock(
     scope: PantryScope,
     operationId: string,
     changes: readonly StockChange[],
+  ): Promise<StockResult> {
+    return this.applyStockChanges(scope, operationId, changes);
+  }
+
+  private async applyStockChanges(
+    scope: PantryScope,
+    operationId: string,
+    changes: readonly StockChange[],
+    executionPath?: StockExecutionPath,
   ): Promise<StockResult> {
     if (changes.length === 0) {
       throw new RangeError("An operation must contain at least one change");
@@ -111,6 +132,19 @@ export class Pantry {
       throw new RangeError("An ingredient can appear only once per operation");
     }
 
-    return this.persistence.applyStockChanges(scope, operationId, normalised);
+    if (executionPath === "direct") {
+      const [{ amount, unit }] = normalised;
+      const limit = unit === "each" ? 30n : 5_000n;
+      if (amount > limit * quantityScale) {
+        throw new PantryError("confirmation_required");
+      }
+    }
+
+    return this.persistence.applyStockChanges(
+      scope,
+      operationId,
+      normalised,
+      executionPath,
+    );
   }
 }

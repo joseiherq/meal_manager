@@ -6,6 +6,7 @@ import type {
   NormalisedStockChange,
   PantryPersistence,
   PantryScope,
+  StockExecutionPath,
   StockResult,
 } from "../application/pantry";
 import {
@@ -58,6 +59,7 @@ class DrizzlePantry implements PantryPersistence {
     scope: PantryScope,
     operationId: string,
     changes: readonly NormalisedStockChange[],
+    executionPath?: StockExecutionPath,
   ): Promise<StockResult> {
     const key = { ...scope, operationId };
     const payload = JSON.stringify(
@@ -74,7 +76,7 @@ class DrizzlePantry implements PantryPersistence {
           async (tx) => {
             const [claim] = await tx
               .insert(operations)
-              .values({ ...key, payload })
+              .values({ ...key, payload, executionPath })
               .onConflictDoNothing()
               .returning({ operationId: operations.operationId });
 

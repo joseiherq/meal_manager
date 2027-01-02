@@ -19,3 +19,9 @@ Follow the [approved Phase 2 feasibility gate](0007-conversational-feasibility-g
 ## Consequences
 
 Tool schemas and transport changes affect adapters. Application behaviour stays shared across interfaces. Persistent sessions or long-lived streams require evidence that the chosen client and hosting budget can support them.
+
+## Phase 2.3 local evaluation
+
+The trial uses the stable official SDK 1.32.3 with NestJS and a fresh stateless Streamable HTTP transport per request. A persistent session and SSE would add server-side state and connection lifecycle without helping the current pantry calls. PostgreSQL retains replay identity and outcomes across requests and process restarts. The SDK client exercises negotiation, discovery and authenticated reads and writes locally.
+
+NestJS resolves a local bearer credential to a stable actor and household before calling the use case. The write contract uses client-retained operation UUIDs and the trial applies a provisional direct-execution limit. These choices support the disposable experiment. The [Phase 2.4 checklist](../MCP.md#phase-24-hosted-feasibility) records pending transport, OAuth, retry and mobile checks. Muse compatibility and recurring costs remain unverified.

@@ -23,7 +23,13 @@ The HTTP boundary sends generic error messages and emits JSON events for startup
 
 ### Phase 2.2 persistence evaluation
 
-The internal composition starts at `openPantryPersistence`, which provides the `Pantry` use case and a close function. The use case accepts a trusted household and actor scope, normalises stock changes and calls its persistence port. The Drizzle adapter owns SQL, locks and the transaction. The liveness endpoint keeps its process-only dependency. A future conversational adapter must supply the scope from verified membership before calling the use case. [Persistence evaluation](adr/0004-postgresql-and-data-access.md)
+The internal composition starts at `openPantryPersistence`, which provides the `Pantry` use case and a close function. The use case accepts a trusted household and actor scope, normalises stock changes and calls its persistence port. The Drizzle adapter owns SQL, locks and the transaction. The liveness endpoint keeps its process-only dependency. The MCP adapter supplies that scope from server-controlled membership.
+
+### Phase 2.3 local MCP adapter
+
+NestJS composes the optional `/mcp` controller, a replaceable identity provider and one PostgreSQL pantry pool. Each POST authenticates the bearer and resolves its household and permissions before allocating a request-scoped SDK server and a stateless Streamable HTTP transport. The SDK handles bounded body parsing, protocol negotiation, discovery and JSON responses. Local binding, Host and Origin checks apply before dispatch. The SDK transport closes after the response, and Nest closes the shared pool on shutdown.
+
+Tool handlers map the trial catalogue and strict schemas to the existing pantry application. The use case applies the provisional single-action limit to canonical quantities. A write uses the existing atomic stock transaction and records its direct execution path alongside the operation outcome. This audit column is nullable for prior and internal operations. The tool result describes a correction as a new, authorised movement. [Trial contract and hosted checks](MCP.md) [Persistence evaluation](adr/0004-postgresql-and-data-access.md)
 
 ## Data and invariants
 
@@ -45,6 +51,6 @@ Build and run the same Docker image across candidate hosts. Keep state in Postgr
 
 Use domain unit tests for quantity rules, deductions and list calculation. Run application tests with fake adapters for permissions and use-case branching. Use disposable real PostgreSQL for migrations, transaction contention, tenant isolation and replay. Use adapter and end-to-end checks for client authentication, direct writes, clarification without writes, risk-triggered confirmation, retries and end-user timing. Run the [hosted feasibility test](adr/0007-conversational-feasibility-gate.md) before the MVP. [Tooling decision](adr/0006-testing-and-package-management.md)
 
-The workflow checks a locked install, formatting, lint, types, unit and HTTP end-to-end tests, disposable PostgreSQL integration and migration rehearsals, and the production container build and smoke test. It runs on pull requests to `main` and pushes to `main` with read-only repository permissions. Approved releases may reuse a checked image by digest. Keep deployment and migrations behind an explicitly authorised release step. The [roadmap](ROADMAP.md) defines when to add these capabilities.
+The workflow checks a locked install, formatting, lint, types, unit and HTTP end-to-end tests, disposable PostgreSQL integration and migration rehearsals, SDK client integration against PostgreSQL, and a production container smoke test with verified PostgreSQL TLS. It runs on pull requests to `main` and pushes to `main` with read-only repository permissions. Approved releases may reuse a checked image by digest. Keep deployment and migrations behind an explicitly authorised release step. The [roadmap](ROADMAP.md) defines when to add these capabilities.
 
 Keep these boundaries in one process while it serves the first family. Add queues or separate services when measured limits or a requirement for durable asynchronous work justify the operating cost.
